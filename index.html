@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wealth Dashboard 2026 · MIW & PeePoo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--border:rgba(0,0,0,0.07);--text:#1a1a1a;--t2:#555;--t3:#999;--green:#1D9E75;--blue:#185FA5;--amber:#BA7517;--red:#E24B4A;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.wrap{max-width:1140px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.title{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--t3);margin-top:3px;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+.dot.live{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+button{background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;color:var(--text);font-family:inherit;transition:all .15s}
+button:hover{background:#f0f0ee}
+button:disabled{opacity:.4;cursor:not-allowed}
+/* Nav tabs */
+.tabs{display:flex;gap:4px;margin-bottom:1.25rem;border-bottom:1.5px solid var(--border);padding-bottom:0}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;border-radius:8px 8px 0 0;border:1.5px solid transparent;border-bottom:none;margin-bottom:-1.5px;transition:all .15s}
+.tab:hover{color:var(--text);background:#f0f0ee}
+.tab.active{color:var(--blue);background:#fff;border-color:var(--border);border-bottom-color:#fff}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem}
+.kpi{background:#fff;border-radius:var(--r);padding:1rem 1.25rem;border:1px solid var(--border)}
+.kl{font-size:10px;color:var(--t3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kv{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.ks{font-size:11px;color:var(--t3);margin-top:3px}
+.kpi.blue .kv{color:var(--blue)}.kpi.green .kv{color:var(--green)}.kpi.amber .kv{color:var(--amber)}.kpi.red .kv{color:var(--red)}
+/* Grid */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.card{background:#fff;border-radius:var(--r);padding:1.25rem;border:1px solid var(--border)}
+.ct{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem}
+.sep{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin:1.5rem 0 .75rem;padding-bottom:6px;border-bottom:1px solid var(--border)}
+/* Legend */
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2)}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+/* Bars */
+.bl{display:flex;flex-direction:column;gap:8px}
+.br{display:flex;align-items:center;gap:8px}
+.bn{font-size:12px;color:var(--t2);width:140px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bw{flex:1;background:#f0f0ee;border-radius:3px;height:6px;overflow:hidden}
+.bf{height:100%;border-radius:3px}
+.bv{font-size:11px;color:var(--t2);width:65px;text-align:right;flex-shrink:0}
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10px;color:var(--t3);font-weight:700;padding:6px 8px;text-align:left;border-bottom:1px solid var(--border);background:#fafaf8;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap}
+.tbl tbody tr:hover{background:#fafaf8}
+.tbl tfoot td{font-weight:700;background:#f3f3f0;border-top:2px solid rgba(0,0,0,.1);border-bottom:none}
+.r{text-align:right}
+.pos{color:var(--green)}.neg{color:var(--red)}
+/* Badges */
+.badge{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;display:inline-block}
+.b-buy{background:#dcfce7;color:#166534}.b-sell{background:#fee2e2;color:#991b1b}
+.b-core{background:#dbeafe;color:#1e40af}.b-sat{background:#fef9c3;color:#854d0e}
+.ac-tag{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500;display:inline-block}
+/* TX */
+.tx-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);gap:10px}
+.tx-row:last-child{border-bottom:none}
+.tx-name{font-size:13px;font-weight:600}
+.tx-meta{font-size:11px;color:var(--t3);margin-top:3px;line-height:1.4}
+.tx-amt{font-size:13px;font-weight:700;text-align:right}
+/* Port mini card */
+.port-card{background:#fff;border-radius:var(--r);padding:1.25rem;border:1px solid var(--border)}
+.port-total{font-size:22px;font-weight:700;margin-bottom:2px}
+.port-pl{font-size:13px;font-weight:600}
+.port-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px}
+.port-row:last-child{border-bottom:none}
+/* Target vs actual */
+.alloc-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.alloc-label{font-size:12px;color:var(--t2);width:120px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alloc-bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.alloc-bar-wrap{background:#f0f0ee;border-radius:3px;height:6px;overflow:hidden}
+.alloc-bar-actual{height:100%;border-radius:3px}
+.alloc-bar-target{height:100%;border-radius:3px;opacity:.3}
+.alloc-pcts{font-size:10px;color:var(--t3);width:70px;text-align:right;flex-shrink:0}
+/* Loading/Error */
+.loading{text-align:center;padding:5rem 1rem;color:var(--t3)}
+.spinner{width:36px;height:36px;border:3px solid #eee;border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{background:#fee2e2;border:1px solid #fca5a5;border-radius:var(--r);padding:1rem 1.25rem;color:#991b1b;margin-bottom:1.25rem;font-size:13px;line-height:1.6}
+/* Hidden */
+.page{display:none}.page.active{display:block}
+@media(max-width:700px){.row2,.row3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.tabs{overflow-x:auto}.tab{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="title">Wealth Dashboard 2026 · MIW & PeePoo</div>
+      <div class="sub"><span class="dot" id="dot"></span><span id="last-update">กำลังโหลด...</span></div>
+    </div>
+    <button onclick="loadAll()" id="rfbtn">↻ รีเฟรช</button>
+  </div>
+  <div id="err-area"></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showPage('overview')">ภาพรวม</div>
+    <div class="tab" onclick="showPage('retire')">Port เกษียณสุข</div>
+    <div class="tab" onclick="showPage('house')">Port สร้างบ้าน</div>
+    <div class="tab" onclick="showPage('peesua')">Port ปีย์เสือ</div>
+    <div class="tab" onclick="showPage('transactions')">รายการ</div>
+  </div>
+
+  <div id="loading-area"><div class="loading"><div class="spinner"></div>กำลังดึงข้อมูลจาก Google Sheets...</div></div>
+
+  <!-- PAGE: OVERVIEW -->
+  <div class="page" id="page-overview">
+    <div class="kpis" id="ov-kpis"></div>
+    <div class="sep">ภาพรวมพอร์ตทั้งหมด</div>
+    <div class="row2">
+      <div class="card"><div class="ct">สัดส่วน Asset Class (Market Value)</div><div class="leg" id="ov-pie-leg"></div><div style="position:relative;height:200px"><canvas id="ov-pieC"></canvas></div></div>
+      <div class="card"><div class="ct">P/L แยก Asset Class</div><div style="position:relative;height:215px"><canvas id="ov-plC"></canvas></div></div>
+    </div>
+    <div class="sep">3 Sub-Portfolios</div>
+    <div class="row3" id="port-summary-cards"></div>
+    <div class="sep">Holdings ทั้งหมด</div>
+    <div class="card"><div class="ct">Portfolio Holdings — ราคา real-time จาก Google Sheets</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th style="width:16%">Ticker</th><th style="width:14%">Asset Class</th><th class="r" style="width:10%">จำนวน</th><th class="r" style="width:10%">ราคา</th><th class="r" style="width:13%">ต้นทุน ฿</th><th class="r" style="width:13%">มูลค่า ฿</th><th class="r" style="width:12%">P/L ฿</th><th class="r" style="width:8%">P/L %</th></tr></thead><tbody id="ov-holdings-body"></tbody><tfoot><tr><td colspan="4">รวม</td><td class="r" id="ov-total-cost"></td><td class="r" id="ov-total-mv"></td><td class="r" id="ov-total-pl"></td><td class="r" id="ov-total-plpct"></td></tr></tfoot></table></div></div>
+    <div class="sep">แนวโน้มรายเดือน</div>
+    <div class="row2">
+      <div class="card"><div class="ct">กระแสเงินลงทุนรายเดือน</div><div style="position:relative;height:175px"><canvas id="ov-flowC"></canvas></div></div>
+      <div class="card"><div class="ct">ต้นทุนสะสม vs Net Worth</div><div style="position:relative;height:175px"><canvas id="ov-cumC"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- PAGE: PORT RETIRE -->
+  <div class="page" id="page-retire">
+    <div id="retire-content"></div>
+  </div>
+
+  <!-- PAGE: PORT HOUSE -->
+  <div class="page" id="page-house">
+    <div id="house-content"></div>
+  </div>
+
+  <!-- PAGE: PORT PEESUA -->
+  <div class="page" id="page-peesua">
+    <div id="peesua-content"></div>
+  </div>
+
+  <!-- PAGE: TRANSACTIONS -->
+  <div class="page" id="page-transactions">
+    <div class="card"><div class="ct">Transaction ทั้งหมด</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>วันที่</th><th>Ticker</th><th>แอป</th><th>ประเภท</th><th class="r">จำนวนหุ้น</th><th class="r">ราคา/หุ้น</th><th class="r">ยอดรวม ฿</th><th>Asset Class</th><th>เหตุผล</th></tr></thead><tbody id="tx-body"></tbody></table></div></div>
+  </div>
+</div>
+
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbypMD60XxH9YyGYqiFlghgiJk3MohwQSoGuWlW4HxPay9qrt5vITJ7o5glbTya4JZYkUQ/exec';
+const AC_COL={'ทองคำ':'#EF9F27','เงินสด':'#888780','หุ้นไทย':'#1D9E75','กองทุนไทย':'#3266ad','Jitta Wealth':'#7F77DD','กองทุนหุ้น US':'#378ADD','Global Equity':'#D85A30','กองทุนหุ้นโลก':'#639922','หุ้น US':'#D4537E'};
+const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+let CH={}, currentPage='overview';
+
+function dc(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+function fK(n){n=Math.round(n);return n>=1e6?(n/1e6).toFixed(2)+'M':n>=1000?(n/1000).toFixed(1)+'K':n.toLocaleString();}
+function f2(n){return Math.round(n).toLocaleString('th-TH');}
+
+function arrToRows(arr){
+  if(!arr||arr.length<2) return [];
+  const h=arr[0].map(x=>String(x).trim());
+  return arr.slice(1).filter(r=>r.some(c=>c!==''&&c!==null&&c!==undefined)).map(r=>{
+    const row={};h.forEach((k,i)=>{row[k]=r[i]!==undefined?String(r[i]).trim():'';});return row;
+  });
+}
+
+function showPage(name){
+  currentPage=name;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);
+  if(pg) pg.classList.add('active');
+  const tabs={'overview':0,'retire':1,'house':2,'peesua':3,'transactions':4};
+  const tabEls=document.querySelectorAll('.tab');
+  if(tabEls[tabs[name]]) tabEls[tabs[name]].classList.add('active');
+}
+
+function buildPortPage(containerId, rows, portName, canvasPrefix){
+  const valid=rows.filter(r=>r['รายการ (Ticker)']&&r['มูลค่าปัจจุบัน (Market Value - THB)']);
+  let totalMV=0,totalCost=0,totalPL=0;
+  const items=[];
+  valid.forEach(r=>{
+    const mv=parseFloat(r['มูลค่าปัจจุบัน (Market Value - THB)']||0);
+    const pl=parseFloat(r['กำไร/ขาดทุน (P/L Amount - THB)']||0);
+    const plPct=parseFloat(r['กำไร/ขาดทุน (P/L %)']||0);
+    const target=parseFloat(r['เป้าหมายเปอร์เซ็น']||r['จัดพอร์ตลงทุน']||0);
+    const cost=mv-pl;
+    if(mv===0&&pl===0) return;
+    totalMV+=mv;totalCost+=cost;totalPL+=pl;
+    items.push({tk:r['รายการ (Ticker)'],ac:r['ประเภท (Asset Class)']||'',mv,pl,plPct,cost,target,role:r['จัดพอร์ตลงทุน']||''});
+  });
+  items.sort((a,b)=>b.mv-a.mv);
+  const plPctTot=totalCost!==0?((totalPL/Math.abs(totalCost))*100).toFixed(2):'0.00';
+
+  // Asset class breakdown
+  const acMV={},acPL={};
+  items.forEach(h=>{if(!h.ac)return;acMV[h.ac]=(acMV[h.ac]||0)+h.mv;acPL[h.ac]=(acPL[h.ac]||0)+h.pl;});
+  const acE=Object.entries(acMV).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const totAC=acE.reduce((s,[,v])=>s+v,0);
+
+  const el=document.getElementById(containerId);
+  el.innerHTML=`
+    <div class="kpis">
+      <div class="kpi blue"><div class="kl">มูลค่ารวม</div><div class="kv">฿${fK(totalMV)}</div><div class="ks">Market Value</div></div>
+      <div class="kpi ${totalPL>=0?'green':'red'}"><div class="kl">กำไร/ขาดทุน</div><div class="kv">${totalPL>=0?'+':''}฿${fK(totalPL)}</div><div class="ks">${totalPL>=0?'+':''}${plPctTot}% return</div></div>
+      <div class="kpi"><div class="kl">ต้นทุน</div><div class="kv">฿${fK(totalCost)}</div><div class="ks">${items.length} holdings</div></div>
+    </div>
+    <div class="sep">${portName} — สัดส่วนและ Return</div>
+    <div class="row2">
+      <div class="card">
+        <div class="ct">สัดส่วน Asset Class จริง vs เป้าหมาย</div>
+        <div class="leg" id="${canvasPrefix}-leg"></div>
+        <div style="position:relative;height:190px"><canvas id="${canvasPrefix}-pie"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct">Return % แต่ละ Ticker</div>
+        <div style="position:relative;height:205px"><canvas id="${canvasPrefix}-ret"></canvas></div>
+      </div>
+    </div>
+    <div class="sep">สัดส่วนจริง vs เป้าหมาย</div>
+    <div class="card">
+      <div class="ct">Allocation — จริง (สี) vs เป้าหมาย (จาง)</div>
+      <div id="${canvasPrefix}-alloc"></div>
+    </div>
+    <div class="sep">Holdings รายตัว</div>
+    <div class="card">
+      <div class="ct">${portName}</div>
+      <table class="tbl">
+        <thead><tr><th>Ticker</th><th>Asset Class</th>${items[0]&&items[0].role?'<th>บทบาท</th>':''}<th class="r">มูลค่า ฿</th><th class="r">ต้นทุน ฿</th><th class="r">P/L ฿</th><th class="r">P/L %</th>${items[0]&&items[0].target?'<th class="r">เป้าหมาย</th>':''}<th class="r">สัดส่วนจริง</th></tr></thead>
+        <tbody>${items.map(h=>{
+          const acC=AC_COL[h.ac]||'#888';
+          const pct=totAC>0?((h.mv/totAC)*100).toFixed(1):'0';
+          const roleTag=h.role?`<td><span class="badge ${h.role==='Core'?'b-core':'b-sat'}">${h.role}</span></td>`:'';
+          const targetTd=h.target?`<td class="r">${h.target}%</td>`:'';
+          return `<tr><td><strong>${h.tk}</strong></td><td><span class="ac-tag" style="background:${acC}20;color:${acC}">${h.ac}</span></td>${roleTag}<td class="r">฿${f2(h.mv)}</td><td class="r">฿${f2(h.cost)}</td><td class="r ${h.pl>=0?'pos':'neg'}">${h.pl>=0?'+':''}฿${f2(h.pl)}</td><td class="r ${h.plPct>=0?'pos':'neg'}">${h.plPct>=0?'+':''}${parseFloat(h.plPct).toFixed(2)}%</td>${targetTd}<td class="r">${pct}%</td></tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr><td colspan="${items[0]&&items[0].role?2:1}">รวม</td><td></td><td class="r">฿${f2(totalMV)}</td><td class="r">฿${f2(totalCost)}</td><td class="r ${totalPL>=0?'pos':'neg'}">${totalPL>=0?'+':''}฿${f2(totalPL)}</td><td class="r ${totalPL>=0?'pos':'neg'}">${totalPL>=0?'+':''}${plPctTot}%</td>${items[0]&&items[0].target?'<td></td>':''}<td class="r">100%</td></tr></tfoot>
+      </table>
+    </div>`;
+
+  // Pie
+  const legEl=document.getElementById(`${canvasPrefix}-leg`);
+  acE.forEach(([ac,v])=>{legEl.innerHTML+=`<span class="li"><span class="ld" style="background:${AC_COL[ac]||'#888'}"></span>${ac} ${((v/totAC)*100).toFixed(1)}%</span>`;});
+  dc(`${canvasPrefix}-pie`);
+  CH[`${canvasPrefix}-pie`]=new Chart(document.getElementById(`${canvasPrefix}-pie`),{type:'doughnut',data:{labels:acE.map(([k])=>k),datasets:[{data:acE.map(([,v])=>Math.round(v)),backgroundColor:acE.map(([k])=>AC_COL[k]||'#aaa'),borderWidth:3,borderColor:'#fff',hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ${c.label}: ฿${c.raw.toLocaleString()} (${((c.raw/totalMV)*100).toFixed(1)}%)`}}}}});
+
+  // Return bar
+  const retItems=items.filter(h=>h.plPct!==0).sort((a,b)=>b.plPct-a.plPct);
+  dc(`${canvasPrefix}-ret`);
+  CH[`${canvasPrefix}-ret`]=new Chart(document.getElementById(`${canvasPrefix}-ret`),{type:'bar',data:{labels:retItems.map(h=>h.tk),datasets:[{data:retItems.map(h=>parseFloat(h.plPct).toFixed(2)),backgroundColor:retItems.map(h=>h.plPct>=0?'#1D9E75':'#E24B4A'),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ${c.raw>=0?'+':''}${c.raw}%`}}},scales:{x:{ticks:{callback:v=>`${v}%`,font:{size:11}},grid:{color:'rgba(0,0,0,.05)'}},y:{ticks:{font:{size:11}},grid:{display:false}}}}});
+
+  // Alloc comparison
+  const allocEl=document.getElementById(`${canvasPrefix}-alloc`);
+  const hasTarget=items.some(h=>h.target>0);
+  if(hasTarget){
+    allocEl.innerHTML=items.filter(h=>h.mv>0).map(h=>{
+      const actual=totAC>0?((h.mv/totAC)*100):0;
+      const diff=actual-(h.target||0);
+      const diffStr=h.target?(diff>=0?`+${diff.toFixed(1)}%`:`${diff.toFixed(1)}%`):'';
+      const diffCol=Math.abs(diff)<3?'#888':diff>0?'#E24B4A':'#185FA5';
+      return `<div class="alloc-row">
+        <span class="alloc-label">${h.tk}</span>
+        <div class="alloc-bars">
+          <div class="alloc-bar-wrap"><div class="alloc-bar-actual" style="width:${Math.min(actual,100).toFixed(1)}%;background:${AC_COL[h.ac]||'#888'}"></div></div>
+          ${h.target?`<div class="alloc-bar-wrap"><div class="alloc-bar-target" style="width:${Math.min(h.target,100)}%;background:${AC_COL[h.ac]||'#888'}"></div></div>`:''}
+        </div>
+        <span class="alloc-pcts">${actual.toFixed(1)}% ${h.target?`<span style="color:${diffCol};font-weight:600">${diffStr}</span>`:''}</span>
+      </div>`;
+    }).join('');
+    allocEl.innerHTML+=`<div style="font-size:11px;color:var(--t3);margin-top:8px">แถบบน = จริง · แถบล่าง (จาง) = เป้าหมาย · สีน้ำเงิน = ขาด · สีแดง = เกิน</div>`;
+  } else {
+    allocEl.innerHTML=items.filter(h=>h.mv>0).map(h=>{
+      const actual=totAC>0?((h.mv/totAC)*100):0;
+      return `<div class="alloc-row"><span class="alloc-label">${h.tk}</span><div class="alloc-bars"><div class="alloc-bar-wrap"><div class="alloc-bar-actual" style="width:${Math.min(actual,100).toFixed(1)}%;background:${AC_COL[h.ac]||'#888'}"></div></div></div><span class="alloc-pcts">${actual.toFixed(1)}%</span></div>`;
+    }).join('');
+  }
+}
+
+function renderOverview(pfRows,txRows){
+  const valid=pfRows.filter(r=>r['รายการ (Ticker)']&&r['มูลค่าปัจจุบัน (Market Value - THB)']);
+  let totalMV=0,totalCost=0,totalPL=0;
+  const holdings=[];
+  valid.forEach(r=>{
+    const mv=parseFloat(r['มูลค่าปัจจุบัน (Market Value - THB)']||0);
+    const pl=parseFloat(r['กำไร/ขาดทุน (P/L Amount - THB)']||0);
+    const plPct=parseFloat(r['กำไร/ขาดทุน (P/L %)']||0);
+    const cost=mv-pl;
+    if(mv===0&&pl===0) return;
+    totalMV+=mv;totalCost+=cost;totalPL+=pl;
+    holdings.push({tk:r['รายการ (Ticker)'],ac:r['ประเภท (Asset Class)']||'',mv,pl,plPct,cost});
+  });
+  holdings.sort((a,b)=>b.mv-a.mv);
+  const plPctTot=totalCost!==0?((totalPL/Math.abs(totalCost))*100).toFixed(2):'0.00';
+
+  const acMV={},acPL={};
+  holdings.forEach(h=>{if(!h.ac)return;acMV[h.ac]=(acMV[h.ac]||0)+h.mv;acPL[h.ac]=(acPL[h.ac]||0)+h.pl;});
+  const acE=Object.entries(acMV).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const totAC=acE.reduce((s,[,v])=>s+v,0);
+
+  const txValid=txRows.filter(r=>(r['วันที่']||'')&&(r['ประเภท (Asset Class)']||'')&&(r['ประเภท']||''));
+  const buys=txValid.filter(r=>r['ประเภท']==='ซื้อ');
+  const sells=txValid.filter(r=>r['ประเภท']==='ขาย');
+  const totalBuy=buys.reduce((s,r)=>s+parseFloat(r['ยอดเงินรวม (THB)']||0),0);
+  const totalSell=Math.abs(sells.reduce((s,r)=>s+parseFloat(r['ยอดเงินรวม (THB)']||0),0));
+
+  const mFlow={};
+  txValid.forEach(r=>{const d=new Date(r['วันที่']||'');if(isNaN(d.getTime()))return;const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;mFlow[k]=(mFlow[k]||0)+parseFloat(r['ยอดเงินรวม (THB)']||0);});
+  const mKeys=Object.keys(mFlow).sort();
+  const mLabels=mKeys.map(k=>{const[y,m]=k.split('-');return MTH[+m-1]+(+y%100);});
+  const mVals=mKeys.map(k=>Math.round(mFlow[k]));
+  let cum=0;const cumVals=mKeys.map(k=>{cum+=mFlow[k];return Math.round(cum);});
+
+  // KPIs
+  document.getElementById('ov-kpis').innerHTML=`
+    <div class="kpi blue"><div class="kl">Net Worth (ตลาด)</div><div class="kv">฿${fK(totalMV)}</div><div class="ks">Market Value รวม</div></div>
+    <div class="kpi ${totalPL>=0?'green':'red'}"><div class="kl">กำไร/ขาดทุน</div><div class="kv">${totalPL>=0?'+':''}฿${fK(totalPL)}</div><div class="ks">${totalPL>=0?'+':''}${plPctTot}% return</div></div>
+    <div class="kpi"><div class="kl">ต้นทุนสุทธิ</div><div class="kv">฿${fK(totalCost)}</div><div class="ks">${txValid.length} transactions</div></div>
+    <div class="kpi amber"><div class="kl">ซื้อ / ขาย</div><div class="kv">฿${fK(totalBuy)}</div><div class="ks">ขาย ฿${fK(totalSell)}</div></div>
+    <div class="kpi"><div class="kl">Holdings</div><div class="kv">${holdings.length}</div><div class="ks">สินทรัพย์</div></div>`;
+
+  // Pie
+  const leg=document.getElementById('ov-pie-leg');
+  acE.forEach(([ac,v])=>{leg.innerHTML+=`<span class="li"><span class="ld" style="background:${AC_COL[ac]||'#888'}"></span>${ac} ${((v/totAC)*100).toFixed(1)}%</span>`;});
+  dc('ov-pieC');
+  CH['ov-pieC']=new Chart(document.getElementById('ov-pieC'),{type:'doughnut',data:{labels:acE.map(([k])=>k),datasets:[{data:acE.map(([,v])=>Math.round(v)),backgroundColor:acE.map(([k])=>AC_COL[k]||'#aaa'),borderWidth:3,borderColor:'#fff',hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ${c.label}: ฿${c.raw.toLocaleString()}`}}}}});
+
+  // P/L bar
+  const plE=acE.map(([ac])=>([ac,Math.round(acPL[ac]||0)])).sort((a,b)=>b[1]-a[1]);
+  dc('ov-plC');
+  CH['ov-plC']=new Chart(document.getElementById('ov-plC'),{type:'bar',data:{labels:plE.map(([k])=>k),datasets:[{data:plE.map(([,v])=>v),backgroundColor:plE.map(([,v])=>v>=0?'#1D9E75':'#E24B4A'),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ${c.raw>=0?'+':''}฿${Math.abs(c.raw).toLocaleString()}`}}},scales:{x:{ticks:{callback:v=>fK(v),font:{size:11}},grid:{color:'rgba(0,0,0,.05)'}},y:{ticks:{font:{size:11}},grid:{display:false}}}}});
+
+  // Holdings table
+  const tbody=document.getElementById('ov-holdings-body');
+  holdings.forEach(h=>{
+    const acC=AC_COL[h.ac]||'#888';
+    tbody.innerHTML+=`<tr><td><strong>${h.tk}</strong></td><td><span class="ac-tag" style="background:${acC}20;color:${acC}">${h.ac}</span></td><td class="r" style="color:#666;font-size:12px">${h.mv>0?'—':'—'}</td><td class="r" style="font-size:12px">—</td><td class="r">฿${f2(h.cost)}</td><td class="r">฿${f2(h.mv)}</td><td class="r ${h.pl>=0?'pos':'neg'}">${h.pl>=0?'+':''}฿${f2(h.pl)}</td><td class="r ${h.plPct>=0?'pos':'neg'}">${h.plPct>=0?'+':''}${parseFloat(h.plPct).toFixed(2)}%</td></tr>`;
+  });
+  document.getElementById('ov-total-cost').textContent=`฿${f2(totalCost)}`;
+  document.getElementById('ov-total-mv').textContent=`฿${f2(totalMV)}`;
+  document.getElementById('ov-total-pl').innerHTML=`<span class="${totalPL>=0?'pos':'neg'}">${totalPL>=0?'+':''}฿${f2(totalPL)}</span>`;
+  document.getElementById('ov-total-plpct').innerHTML=`<span class="${totalPL>=0?'pos':'neg'}">${totalPL>=0?'+':''}${plPctTot}%</span>`;
+
+  // Flow
+  const gc='rgba(0,0,0,.05)',tc='rgba(0,0,0,.4)';
+  dc('ov-flowC');
+  CH['ov-flowC']=new Chart(document.getElementById('ov-flowC'),{type:'bar',data:{labels:mLabels,datasets:[{data:mVals,backgroundColor:mVals.map(v=>v>=0?'#185FA5':'#E24B4A'),borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>` ฿${c.raw.toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}},y:{ticks:{callback:v=>fK(v),font:{size:10}},grid:{color:gc}}}}});
+
+  dc('ov-cumC');
+  const nwPt=cumVals.map((_,i)=>i===cumVals.length-1?Math.round(totalMV):null);
+  CH['ov-cumC']=new Chart(document.getElementById('ov-cumC'),{type:'line',data:{labels:mLabels,datasets:[{label:'ต้นทุนสะสม',data:cumVals,borderColor:'#bbb',borderDash:[5,3],tension:.4,pointRadius:2,fill:false,pointBackgroundColor:'#bbb'},{label:'Net Worth',data:nwPt,borderColor:'#1D9E75',pointRadius:8,pointBackgroundColor:'#1D9E75',spanGaps:false,showLine:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11},boxWidth:12,padding:12}},tooltip:{callbacks:{label:(c)=>` ฿${(c.raw||0).toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}},y:{ticks:{callback:v=>fK(v),font:{size:10}},grid:{color:gc}}}}});
+}
+
+function renderTransactions(txRows){
+  const valid=txRows.filter(r=>r['วันที่']&&r['ประเภท']).reverse();
+  const tbody=document.getElementById('tx-body');
+  tbody.innerHTML=valid.map(r=>{
+    const isBuy=r['ประเภท']==='ซื้อ';
+    const d=new Date(r['วันที่']||'');
+    const ds=isNaN(d.getTime())?r['วันที่']:`${d.getDate()} ${MTH[d.getMonth()]} ${d.getFullYear()}`;
+    const amt=parseFloat(r['ยอดเงินรวม (THB)']||0);
+    return `<tr><td style="white-space:nowrap">${ds}</td><td><strong>${(r['รายการ (Ticker)']||'').trim()}</strong></td><td style="font-size:12px;color:#666">${r['แอป']||''}</td><td><span class="badge ${isBuy?'b-buy':'b-sell'}">${r['ประเภท']}</span></td><td class="r" style="font-size:12px">${parseFloat(r['จำนวนหุ้น (Shares)']||0).toFixed(4)}</td><td class="r" style="font-size:12px">${parseFloat(r['ราคาต่อหน่วย (Price/Share)']||0).toLocaleString()}</td><td class="r ${amt>=0?'pos':'neg'}">${amt>=0?'+':''}฿${f2(Math.abs(amt))}</td><td style="font-size:12px">${r['ประเภท (Asset Class)']||''}</td><td style="font-size:11px;color:#666;max-width:150px;overflow:hidden;text-overflow:ellipsis">${r['เหตุผล']||''}</td></tr>`;
+  }).join('');
+}
+
+function renderPortSummaryCards(retRows,houseRows,peesRows){
+  const calcPort=(rows)=>{
+    const valid=rows.filter(r=>r['รายการ (Ticker)']&&r['มูลค่าปัจจุบัน (Market Value - THB)']);
+    let mv=0,pl=0,cost=0;
+    valid.forEach(r=>{
+      const m=parseFloat(r['มูลค่าปัจจุบัน (Market Value - THB)']||0);
+      const p=parseFloat(r['กำไร/ขาดทุน (P/L Amount - THB)']||0);
+      if(m===0&&p===0) return;
+      mv+=m;pl+=p;cost+=m-p;
+    });
+    const ret=cost!==0?((pl/Math.abs(cost))*100).toFixed(2):'0.00';
+    return {mv,pl,cost,ret};
+  };
+  const ports=[
+    {name:'เกษียณสุข',rows:retRows,color:'#185FA5',click:"showPage('retire')"},
+    {name:'สร้างบ้าน',rows:houseRows,color:'#1D9E75',click:"showPage('house')"},
+    {name:'ปีย์เสือ',rows:peesRows,color:'#7F77DD',click:"showPage('peesua')"}
+  ];
+  const el=document.getElementById('port-summary-cards');
+  el.innerHTML=ports.map(p=>{
+    const d=calcPort(p.rows);
+    return `<div class="port-card" style="cursor:pointer;border-top:3px solid ${p.color}" onclick="${p.click}">
+      <div style="font-size:11px;font-weight:700;color:${p.color};text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Port ${p.name}</div>
+      <div class="port-total" style="color:${p.color}">฿${fK(d.mv)}</div>
+      <div class="port-pl ${d.pl>=0?'pos':'neg'}">${d.pl>=0?'+':''}฿${fK(d.pl)} (${d.pl>=0?'+':''}${d.ret}%)</div>
+      <div style="height:.5px;background:var(--border);margin:10px 0"></div>
+      <div class="port-row"><span style="color:var(--t3)">ต้นทุน</span><span>฿${fK(d.cost)}</span></div>
+      <div class="port-row"><span style="color:var(--t3)">Holdings</span><span>${p.rows.filter(r=>r['รายการ (Ticker)']&&parseFloat(r['มูลค่าปัจจุบัน (Market Value - THB)']||0)!==0).length} รายการ</span></div>
+      <div style="margin-top:10px;font-size:11px;color:${p.color}">ดูรายละเอียด →</div>
+    </div>`;
+  }).join('');
+}
+
+async function loadAll(){
+  const btn=document.getElementById('rfbtn');
+  btn.disabled=true;
+  document.getElementById('last-update').textContent='กำลังโหลด...';
+  document.getElementById('dot').className='dot';
+  document.getElementById('err-area').innerHTML='';
+  document.getElementById('loading-area').style.display='block';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  try{
+    const res=await fetch(GAS_URL);
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json=await res.json();
+    const txRows=arrToRows(json.transactions||[]);
+    const pfRows=arrToRows(json.portfolio||[]);
+    const retRows=arrToRows(json.port_retire||[]);
+    const houseRows=arrToRows(json.port_house||[]);
+    const peesRows=arrToRows(json.port_peesua||[]);
+    if(!pfRows.length) throw new Error('ไม่พบข้อมูล Portfolio sheet');
+
+    document.getElementById('loading-area').style.display='none';
+    renderOverview(pfRows,txRows);
+    renderPortSummaryCards(retRows,houseRows,peesRows);
+    buildPortPage('retire-content',retRows,'Port เกษียณสุข','ret');
+    buildPortPage('house-content',houseRows,'Port สร้างบ้าน','house');
+    buildPortPage('peesua-content',peesRows,'Port ปีย์เสือ','pees');
+    renderTransactions(txRows);
+    showPage(currentPage);
+
+    const now=new Date();
+    document.getElementById('last-update').textContent=`อัปเดต: ${now.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})} เวลา ${now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`;
+    document.getElementById('dot').className='dot live';
+  }catch(e){
+    document.getElementById('loading-area').style.display='none';
+    document.getElementById('err-area').innerHTML=`<div class="err-box">❌ โหลดล้มเหลว: <strong>${e.message}</strong><br><small>กดรีเฟรชอีกครั้ง หรือตรวจสอบ Apps Script</small></div>`;
+    document.getElementById('last-update').textContent='โหลดล้มเหลว';
+    showPage(currentPage);
+  }finally{btn.disabled=false;}
+}
+
+loadAll();
+</script>
+</body>
+</html>
